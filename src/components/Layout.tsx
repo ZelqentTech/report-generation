@@ -29,6 +29,12 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTa
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const closeSidebarOnMobile = () => {
+    if (window.innerWidth < 1024) {
+      setIsSidebarOpen(false);
+    }
+  };
+
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'upload', label: 'Data Upload', icon: FileUp },
@@ -38,6 +44,14 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTa
 
   return (
     <div className={cn("min-h-screen flex transition-colors duration-300", isDarkMode ? "bg-zinc-950 text-zinc-100" : "bg-zinc-50 text-zinc-900")}>
+      {/* Mobile Backdrop */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden transition-opacity"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
       <aside className={cn(
         "fixed inset-y-0 left-0 z-50 w-64 transition-transform duration-300 transform border-r",
@@ -45,20 +59,29 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTa
         isSidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="flex flex-col h-full">
-          <div className="p-6">
+          <div className="p-6 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
                 <PieChart className="text-white w-5 h-5" />
               </div>
               <span className="text-xl font-bold tracking-tight">VisionDesk</span>
             </div>
+            <button
+              onClick={() => setIsSidebarOpen(false)}
+              className="lg:hidden p-2 hover:bg-zinc-800/50 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           <nav className="flex-1 px-4 space-y-1">
             {menuItems.map((item) => (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  closeSidebarOnMobile();
+                }}
                 className={cn(
                   "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
                   activeTab === item.id
@@ -73,7 +96,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTa
           </nav>
 
           <div className="p-4 border-t border-zinc-800/50">
-            <button 
+            <button
               onClick={onLogout}
               className="w-full flex items-center gap-3 px-4 py-3 text-zinc-500 hover:text-zinc-400 transition-colors"
             >
@@ -94,8 +117,14 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTa
           "sticky top-0 z-40 h-16 border-b flex items-center justify-between px-6 backdrop-blur-md",
           isDarkMode ? "bg-zinc-950/80 border-zinc-800" : "bg-white/80 border-zinc-200"
         )}>
-          <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 hover:bg-zinc-800/50 rounded-lg transition-colors">
-            <Menu className="w-6 h-6" />
+          <button
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            className={cn(
+              "p-2 rounded-lg transition-colors",
+              isDarkMode ? "hover:bg-zinc-800/50 text-zinc-400" : "hover:bg-zinc-100 text-zinc-500"
+            )}
+          >
+            {isSidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
 
           <div className="flex items-center gap-4 ml-auto">
